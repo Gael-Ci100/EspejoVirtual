@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#101114" />
-  <meta name="description" content="Espejo Virtual: prueba inicial de cámara y seguimiento facial." />
+  <meta name="description" content="Espejo Virtual: prueba de cámara y seguimiento facial." />
   <title>Espejo Virtual</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -12,24 +12,21 @@
   <main class="app-shell">
     <header class="topbar">
       <a class="brand" href="./" aria-label="Espejo Virtual, inicio">
-        <span class="brand-mark" aria-hidden="true">EV</span>
+        <span class="brand-mark">EV</span>
         <span><strong>ESPEJO</strong><small>VIRTUAL</small></span>
       </a>
-      <span class="version">PROTOTIPO · V0.1</span>
+      <span class="version">PROTOTIPO · V0.2</span>
     </header>
 
     <section class="intro">
       <p class="eyebrow">TU ESTILO, ANTES DEL CORTE</p>
       <h1>Tu espejo.<br><em>Tu próxima versión.</em></h1>
-      <p class="subtitle">Colócate frente a la cámara y comprueba cómo el sistema sigue tu rostro.</p>
+      <p class="subtitle">Una primera mirada a tu próximo estilo comienza aquí.</p>
     </section>
 
     <section class="mirror-panel" aria-label="Espejo virtual">
       <div class="mirror-heading">
-        <div>
-          <span class="live-dot" id="liveDot"></span>
-          <span id="statusText">Cámara desactivada</span>
-        </div>
+        <div><span class="live-dot" id="liveDot"></span><span id="statusText">Cámara desactivada</span></div>
         <span class="tracking-label" id="trackingLabel">SEGUIMIENTO INACTIVO</span>
       </div>
       <div class="camera-stage" id="cameraStage">
@@ -45,25 +42,19 @@
         <div class="face-status" id="faceStatus">Esperando rostro</div>
       </div>
       <div class="mirror-controls">
-        <button class="primary-button" id="startButton">
-          <span class="button-icon">◉</span> Activar espejo
-        </button>
+        <button class="primary-button" id="startButton"><span class="button-icon">◉</span> Activar espejo</button>
         <button class="secondary-button" id="stopButton" disabled>Detener</button>
       </div>
-      <p class="privacy-note"><span>◇</span> La imagen se procesa en este dispositivo. Este prototipo no guarda ni envía tu video.</p>
+      <div class="metrics" aria-live="polite">
+        <span><i class="metric-dot"></i><b id="fpsValue">—</b> FPS aprox.</span>
+        <span><i class="metric-dot gold"></i><b id="latencyValue">—</b> ms de análisis</span>
+      </div>
+      <p class="privacy-note"><span>◇</span> El video se procesa en este dispositivo. No se guarda ni se envía.</p>
     </section>
 
     <section class="info-grid">
-      <article class="info-card">
-        <span class="card-index">01 / CÁMARA</span>
-        <h2>Vista en vivo</h2>
-        <p>Utiliza la cámara frontal de tu tablet para mostrar tu reflejo en pantalla.</p>
-      </article>
-      <article class="info-card">
-        <span class="card-index">02 / VISIÓN ARTIFICIAL</span>
-        <h2>Seguimiento facial</h2>
-        <p>MediaPipe identifica puntos del rostro para seguir su posición y movimiento.</p>
-      </article>
+      <article class="info-card"><span class="card-index">01 / CÁMARA</span><h2>Vista en vivo</h2><p>Utiliza la cámara frontal de tu tablet para mostrar tu reflejo en pantalla.</p></article>
+      <article class="info-card"><span class="card-index">02 / VISIÓN ARTIFICIAL</span><h2>Seguimiento facial</h2><p>Detecta puntos clave del rostro y actualiza su posición mientras te mueves.</p></article>
     </section>
     <footer>ESPEJO VIRTUAL <span>·</span> UNA NUEVA FORMA DE ELEGIR TU CORTE</footer>
   </main>

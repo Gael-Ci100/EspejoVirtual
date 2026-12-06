@@ -1,50 +1,29 @@
-# Espejo Virtual — V0.1
+# Espejo Virtual — V0.2
 
-Prototipo web para tablet: activa la cámara frontal y utiliza MediaPipe Face Landmarker para detectar y seguir puntos faciales en tiempo real.
+Actualización del prototipo para tablet: cámara frontal y seguimiento facial con MediaPipe Face Landmarker.
 
-## Qué incluye
+## Mejoras de esta versión
+- Captura de cámara con resolución objetivo de 640 × 480 para reducir carga.
+- Dibujo de puntos faciales seleccionados en lugar de los 478 puntos.
+- Suavizado moderado de coordenadas para reducir vibración.
+- Intento de aceleración GPU con alternativa CPU si GPU no está disponible.
+- Indicadores aproximados de FPS y tiempo de análisis.
+- Mantiene la interfaz oscura y adaptable de la primera versión.
 
-- Interfaz adaptable a tablet y móvil.
-- Cámara frontal con vista tipo espejo.
-- Seguimiento facial con puntos y contorno aproximado.
-- Botones para activar y detener la cámara.
-- El video no se guarda ni se envía desde esta aplicación.
+## Publicar en GitHub Pages
+1. Descomprime el ZIP.
+2. En el repositorio `EspejoVirtual`, reemplaza los archivos `index.html`, `styles.css`, `app.js` y `README.md` por los de esta versión.
+3. Confirma los cambios con **Commit changes**.
+4. Espera a que GitHub Pages publique la actualización.
+5. En la tablet, vuelve a cargar la página. Si aparece la versión anterior, cierra la pestaña y vuelve a abrirla o limpia los datos en caché del sitio.
 
-## Requisitos
+La dirección habitual será `https://TU-USUARIO.github.io/EspejoVirtual/`.
 
-- Navegador moderno (Chrome recomendado).
-- Permiso de cámara.
-- Conexión a Internet para descargar MediaPipe y el modelo facial la primera vez.
-- Para usar la cámara, la página debe servirse por HTTPS o desde `localhost`.
+## Requisitos y privacidad
+- Chrome moderno y permiso de cámara.
+- HTTPS (GitHub Pages lo proporciona).
+- Conexión a Internet para cargar MediaPipe, WASM y el modelo.
+- El video se procesa localmente y este prototipo no guarda ni transmite la imagen.
 
-## Publicar directamente en GitHub Pages (sin Node.js)
-
-1. Crea un repositorio público llamado exactamente `EspejoVirtual`.
-2. Descomprime este ZIP en tu computadora.
-3. En el repositorio, selecciona **Add file → Upload files**.
-4. Sube el contenido de esta carpeta, no la carpeta contenedora. `index.html`, `app.js` y `styles.css` deben quedar en la raíz del repositorio.
-5. Confirma los cambios con **Commit changes**.
-6. Abre **Settings → Pages**.
-7. En **Build and deployment**, selecciona **Deploy from a branch**.
-8. Selecciona la rama `main` y la carpeta `/ (root)`, y guarda.
-9. Espera a que GitHub Pages publique el sitio. La dirección será:
-   `https://TU-USUARIO.github.io/EspejoVirtual/`
-
-## Probar en la Samsung Galaxy Tab
-
-1. Abre la dirección HTTPS en Chrome.
-2. Pulsa **Activar espejo**.
-3. Acepta el permiso de cámara.
-4. Mira hacia la cámara frontal y comprueba el seguimiento.
-5. Pulsa **Detener** para apagar la cámara.
-
-Si la cámara no se activa, revisa los permisos del sitio en Chrome y confirma que no estés usando una vista previa HTTP.
-
-## Notas técnicas
-
-- Esta primera entrega es una web estática; no requiere base de datos, servidor propio, npm ni compilación.
-- MediaPipe Tasks Vision se importa desde jsDelivr (versión 0.10.14).
-- El modelo Face Landmarker se descarga desde Google Cloud Storage.
-- Por lo anterior, la detección necesita conexión a Internet.
-- Si el dispositivo o navegador no admite el delegado GPU seleccionado, podría ser necesario cambiar `delegate: "GPU"` por `delegate: "CPU"` en `app.js`.
-- La detección facial es una prueba técnica, no un análisis profesional de forma de rostro ni una recomendación de cortes.
+## Nota de prueba
+Los valores FPS y milisegundos son indicadores aproximados del navegador, no una medición de laboratorio. Si la opción GPU falla, el código intenta CPU. La suavización puede reducir vibración, pero cualquier filtro puede introducir un pequeño retraso; por eso se mantiene moderada.
