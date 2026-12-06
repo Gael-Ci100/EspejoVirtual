@@ -11,6 +11,8 @@ const faceStatus = $("#faceStatus"), fpsValue = $("#fpsValue"), latencyValue = $
 let stream = null, landmarker = null, rafId = 0, running = false;
 let lastVideoTime = -1, lastDetectAt = 0, lastFrameAt = 0, frames = 0, fpsStart = 0;
 let smoothedPoints = null;
+let firstFaceAt = 0;
+let lastRawPoints = null;
 
 // Dibujamos solo puntos útiles para la experiencia inicial, no los 478 puntos.
 const KEY_POINTS = [
@@ -62,18 +64,40 @@ async function createLandmarker() {
   }
   return landmarker;
 }
-function smoothLandmarks(points) {
-  // Suavizado moderado: reduce vibración sin añadir demasiado retraso.
-  const alpha = 0.72;
+function smoothLandmarks(points, now) {
+  // La primera detección se dibuja directamente: no hay coordenadas previas
+  // que deban mezclarse ni un filtro que tenga que "alcanzar" al rostro.
   if (!smoothedPoints || smoothedPoints.length !== points.length) {
     smoothedPoints = points.map(p => ({ x: p.x, y: p.y, z: p.z }));
-  } else {
-    for (let i = 0; i < points.length; i++) {
-      smoothedPoints[i].x += alpha * (points[i].x - smoothedPoints[i].x);
-      smoothedPoints[i].y += alpha * (points[i].y - smoothedPoints[i].y);
-      smoothedPoints[i].z += alpha * (points[i].z - smoothedPoints[i].z);
-    }
+    firstFaceAt = now;
+    lastRawPoints = points.map(p => ({ x: p.x, y: p.y, z: p.z }));
+    return smoothedPoints;
   }
+
+  // Medimos el movimiento usando puntos representativos del rostro.
+  const sample = [1, 4, 10, 33, 133, 152, 263, 362];
+  let movement = 0;
+  if (lastRawPoints) {
+    for (const i of sample) {
+      movement += Math.hypot(
+        points[i].x - lastRawPoints[i].x,
+        points[i].y - lastRawPoints[i].y
+      );
+    }
+    movement /= sample.length;
+  }
+
+  const startup = now - firstFaceAt < 1200;
+  // Un alpha alto sigue más rápido; en quietud se filtra un poco más el ruido.
+  const alpha = startup ? 0.92 : movement > 0.009 ? 0.94 : movement > 0.003 ? 0.84 : 0.70;
+
+  for (let i = 0; i < points.length; i++) {
+    smoothedPoints[i].x += alpha * (points[i].x - smoothedPoints[i].x);
+    smoothedPoints[i].y += alpha * (points[i].y - smoothedPoints[i].y);
+    smoothedPoints[i].z += alpha * (points[i].z - smoothedPoints[i].z);
+  }
+
+  lastRawPoints = points.map(p => ({ x: p.x, y: p.y, z: p.z }));
   return smoothedPoints;
 }
 function drawFace(points) {
@@ -107,11 +131,13 @@ function renderLoop(now) {
         const result = landmarker.detectForVideo(video, now);
         const raw = result.faceLandmarks?.[0];
         if (raw) {
-          drawFace(smoothLandmarks(raw));
+          drawFace(smoothLandmarks(raw, now));
           faceStatus.textContent = "Rostro detectado · seguimiento activo";
           trackingLabel.textContent = "SEGUIMIENTO ACTIVO";
         } else {
           smoothedPoints = null;
+          lastRawPoints = null;
+          firstFaceAt = 0;
           drawFace(null);
           faceStatus.textContent = "Acércate y mira hacia la cámara";
           trackingLabel.textContent = "BUSCANDO ROSTRO";
@@ -143,7 +169,7 @@ async function startMirror() {
     video.style.display = "block"; placeholder.style.display = "none";
     resizeCanvas(); setStatus("Cámara activa", true);
     await createLandmarker();
-    running = true; smoothedPoints = null; lastVideoTime = -1; lastDetectAt = 0; fpsStart = 0; frames = 0;
+    running = true; smoothedPoints = null; lastRawPoints = null; firstFaceAt = 0; lastVideoTime = -1; lastDetectAt = 0; fpsStart = 0; frames = 0;
     faceStatus.textContent = "Buscando rostro";
     rafId = requestAnimationFrame(renderLoop);
     stopButton.disabled = false;
@@ -165,7 +191,7 @@ function stopMirror() {
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = null; video.pause(); video.srcObject = null; video.style.display = "none";
   placeholder.style.display = "flex"; ctx.clearRect(0, 0, canvas.width, canvas.height);
-  smoothedPoints = null; stopButton.disabled = true; startButton.disabled = false;
+  smoothedPoints = null; lastRawPoints = null; firstFaceAt = 0; stopButton.disabled = true; startButton.disabled = false;
   startButton.textContent = "Activar espejo"; faceStatus.textContent = "Esperando rostro";
   trackingLabel.textContent = "SEGUIMIENTO INACTIVO"; fpsValue.textContent = "—"; latencyValue.textContent = "—";
   setStatus("Cámara desactivada");
