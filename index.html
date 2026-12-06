@@ -4,60 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#101114" />
-  <meta name="description" content="Espejo Virtual: prueba de cámara y seguimiento facial." />
+  <meta name="description" content="Espejo Virtual: seguimiento facial y estimación inicial de forma del rostro." />
   <title>Espejo Virtual</title>
-  <link rel="stylesheet" href="./styles.css?v=0.3.0" />
+  <link rel="stylesheet" href="./styles.css?v=0.4.0" />
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Espejo Virtual, inicio">
-        <span class="brand-mark">EV</span>
-        <span><strong>ESPEJO</strong><small>VIRTUAL</small></span>
-      </a>
-      <span class="version">PROTOTIPO · V0.3</span>
+      <a class="brand" href="./" aria-label="Espejo Virtual, inicio"><span class="brand-mark">EV</span><span><strong>ESPEJO</strong><small>VIRTUAL</small></span></a>
+      <span class="version">PROTOTIPO · V0.4</span>
     </header>
-
-    <section class="intro">
-      <p class="eyebrow">TU ESTILO, ANTES DEL CORTE</p>
-      <h1>Tu espejo.<br><em>Tu próxima versión.</em></h1>
-      <p class="subtitle">Una primera mirada a tu próximo estilo comienza aquí.</p>
-    </section>
-
+    <section class="intro"><p class="eyebrow">TU ESTILO, ANTES DEL CORTE</p><h1>Conoce la forma<br><em>de tu rostro.</em></h1><p class="subtitle">Una estimación inicial basada en las proporciones de tus facciones.</p></section>
     <section class="mirror-panel" aria-label="Espejo virtual">
-      <div class="mirror-heading">
-        <div><span class="live-dot" id="liveDot"></span><span id="statusText">Cámara desactivada</span></div>
-        <span class="tracking-label" id="trackingLabel">SEGUIMIENTO INACTIVO</span>
-      </div>
+      <div class="mirror-heading"><div><span class="live-dot" id="liveDot"></span><span id="statusText">Cámara desactivada</span></div><span class="tracking-label" id="trackingLabel">SEGUIMIENTO INACTIVO</span></div>
       <div class="camera-stage" id="cameraStage">
-        <video id="video" autoplay playsinline muted></video>
-        <canvas id="overlay"></canvas>
-        <div class="camera-placeholder" id="placeholder">
-          <div class="placeholder-icon">◎</div>
-          <strong>Tu reflejo aparecerá aquí</strong>
-          <span>Activa la cámara para comenzar</span>
-        </div>
-        <div class="stage-corner corner-tl"></div><div class="stage-corner corner-tr"></div>
-        <div class="stage-corner corner-bl"></div><div class="stage-corner corner-br"></div>
-        <div class="face-status" id="faceStatus">Esperando rostro</div>
+        <video id="video" autoplay playsinline muted></video><canvas id="overlay"></canvas>
+        <div class="camera-placeholder" id="placeholder"><div class="placeholder-icon">◎</div><strong>Tu reflejo aparecerá aquí</strong><span>Activa la cámara para comenzar</span></div>
+        <div class="stage-corner corner-tl"></div><div class="stage-corner corner-tr"></div><div class="stage-corner corner-bl"></div><div class="stage-corner corner-br"></div><div class="face-status" id="faceStatus">Esperando rostro</div>
       </div>
-      <div class="mirror-controls">
-        <button class="primary-button" id="startButton"><span class="button-icon">◉</span> Activar espejo</button>
-        <button class="secondary-button" id="stopButton" disabled>Detener</button>
-      </div>
-      <div class="metrics" aria-live="polite">
-        <span><i class="metric-dot"></i><b id="fpsValue">—</b> FPS aprox.</span>
-        <span><i class="metric-dot gold"></i><b id="latencyValue">—</b> ms de análisis</span>
-      </div>
+      <div class="mirror-controls"><button class="primary-button" id="startButton"><span class="button-icon">◉</span> Activar espejo</button><button class="secondary-button" id="stopButton" disabled>Detener</button></div>
+      <div class="metrics" aria-live="polite"><span><i class="metric-dot"></i><b id="fpsValue">—</b> FPS aprox.</span><span><i class="metric-dot gold"></i><b id="latencyValue">—</b> ms de análisis</span></div>
       <p class="privacy-note"><span>◇</span> El video se procesa en este dispositivo. No se guarda ni se envía.</p>
     </section>
-
-    <section class="info-grid">
-      <article class="info-card"><span class="card-index">01 / CÁMARA</span><h2>Vista en vivo</h2><p>Utiliza la cámara frontal de tu tablet para mostrar tu reflejo en pantalla.</p></article>
-      <article class="info-card"><span class="card-index">02 / VISIÓN ARTIFICIAL</span><h2>Seguimiento facial</h2><p>Detecta puntos clave del rostro y actualiza su posición mientras te mueves.</p></article>
+    <section class="analysis-panel" aria-live="polite">
+      <div class="analysis-heading"><span class="eyebrow">ANÁLISIS INICIAL</span><span class="analysis-tag">VISTA FRONTAL</span></div>
+      <div class="shape-result"><div><span class="result-label">FORMA MÁS PROBABLE</span><h2 id="shapeName">Esperando rostro</h2><p id="shapeDescription">Activa la cámara y mira al frente para estimar las proporciones.</p></div><div class="confidence"><strong id="shapeConfidence">Sin medición</strong><span>Calidad de estimación</span></div></div>
+      <div class="measurements"><h3>Proporciones detectadas</h3><div id="measureList" class="measure-list"><p>Las medidas aparecerán cuando se detecte tu rostro.</p></div></div>
+      <p class="alignment-hint" id="alignmentHint">Mantén el rostro centrado y evita inclinar la cabeza.</p>
     </section>
+    <section class="info-grid">
+      <article class="info-card"><span class="card-index">01 / VISIÓN ARTIFICIAL</span><h2>Seguimiento facial</h2><p>Conserva los puntos faciales de la versión anterior y añade guías para frente, pómulos y mandíbula.</p></article>
+      <article class="info-card"><span class="card-index">02 / PROPORCIONES</span><h2>Forma aproximada</h2><p>Compara longitud, anchura superior, pómulos y mandíbula para ofrecer una clasificación inicial.</p></article>
+    </section>
+    <p class="disclaimer">La clasificación es orientativa. La cámara no detecta con precisión la línea real del cabello ni sustituye una medición profesional; el ángulo, la distancia y la iluminación pueden cambiar el resultado.</p>
     <footer>ESPEJO VIRTUAL <span>·</span> UNA NUEVA FORMA DE ELEGIR TU CORTE</footer>
   </main>
-  <script type="module" src="./app.js?v=0.3.0"></script>
+  <script type="module" src="./app.js?v=0.4.0"></script>
 </body>
 </html>
